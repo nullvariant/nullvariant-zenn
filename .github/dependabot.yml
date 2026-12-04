@@ -1,0 +1,18 @@
+# Dependabot は、既知の脆弱性の知らせ（alerts）と、その修正の PR（セキュリティの更新）だけを受け持つ。
+# 「新しいから」の版の更新の PR（version updates）は、open-pull-requests-limit: 0 で出させない。
+# セキュリティの更新はこの上限とは別の固定の上限（10）で動き、待つ期間（cooldown）も掛からない
+# （GitHub Docs: Dependabot options reference）。cooldown は version updates を将来開けたときの保険。
+# Dependabot の PR は自動では取り込まない。手で確かめてから取り込む。
+# pnpm は "npm" のエコシステムが扱う（npm・pnpm・yarn を含む）。
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7

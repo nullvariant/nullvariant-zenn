@@ -1,0 +1,60 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": [
+		"Renovate は、既知の脆弱性の修正（security:only-security-updates のプリセット）と、onsa の新しい版の PR だけを出す。",
+		"人の手を介さずに取り込む規則は、PR の検査が lint・test・build と依存の点検を覆うまで外している。",
+		"`.github/workflows/` を変える更新、Action と再利用ワークフローの版、major、0.x の版、onsa の minor と major は、オーナーに任せる。"
+	],
+	"extends": ["security:only-security-updates"],
+	"timezone": "Asia/Tokyo",
+	"dependencyDashboard": { "enabled": false },
+	"platformAutomerge": false,
+	"ignoreTests": false,
+	"toolSettings": {
+		"pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+	},
+	"minimumReleaseAge": "7 days",
+	"minimumReleaseAgeBehaviour": "timestamp-required",
+	"pre-commit": { "enabled": true },
+	"packageRules": [
+		{
+			"description": "security-only の唯一の例外: onsa（再利用ワークフローとパッケージ）の新しい版。脆弱性の修正は公開直後の版を待たないが、onsa の更新は待つ。",
+			"matchPackageNames": ["nullvariant/onsa", "@nullvariant/onsa-*"],
+			"minimumReleaseAge": "7 days",
+			"enabled": true
+		},
+		{
+			"description": "minor ロックにした道具は、minor リリースで新しい error が足されて CI を落としうるので、minor は人の手を介さずに取り込まない。",
+			"matchPackageNames": [
+				"mypy",
+				"ruff",
+				"uv",
+				"pip-audit",
+				"astral-sh/ruff-pre-commit"
+			],
+			"matchUpdateTypes": ["minor"],
+			"minimumReleaseAge": "7 days",
+			"automerge": false
+		},
+		{
+			"description": "onsa の minor は出力を変え、major は CI を落としうるので、どちらも人の手を介さずに取り込まない。",
+			"matchPackageNames": ["@nullvariant/onsa-*"],
+			"matchUpdateTypes": ["minor", "major"],
+			"minimumReleaseAge": "7 days",
+			"automerge": false
+		},
+		{
+			"description": "onsa の再利用ワークフローの参照と .pre-commit-config.yaml の onsa の rev は同じコミットでなければならないので、1 つの PR で一緒に動かす。ワークフローを変えるので、人の手を介さずには取り込まない。",
+			"matchPackageNames": ["nullvariant/onsa"],
+			"matchManagers": ["github-actions", "pre-commit"],
+			"minimumReleaseAge": "7 days",
+			"groupName": "onsa",
+			"automerge": false
+		},
+		{
+			"description": "ワークフローの定義を変える更新と、再利用ワークフロー・Action の版の更新は、人の手を介さずに取り込まない。PR が、自分を判定する検査を書き換えられるため。この規則は、上のどの規則にも上書きされないよう、最後に置く。",
+			"matchManagers": ["github-actions"],
+			"automerge": false
+		}
+	]
+}
